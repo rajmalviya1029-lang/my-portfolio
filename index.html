@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electronics student portfolio</title>
+<meta name="description" content="Web apps and IoT hardware by a B.Tech Electronics student at SAREC Mirzapur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config={theme:{extend:{colors:{board:'#0d1420',line:'#243044',ink:'#e6edf5',muted:'#8b9bb0',copper:'#e8b04b'}}}}</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-board text-ink">
+<header class="sticky top-0 z-10 border-b border-line bg-board/90 backdrop-blur">
+  <nav class="wrap flex items-center justify-between py-4 text-sm">
+    <a href="#top" id="brand" class="font-medium"></a>
+    <div class="flex gap-5 text-muted"><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#contact">Contact</a></div>
+  </nav>
+</header>
+<main id="top" class="wrap">
+  <section class="py-20 sm:py-28">
+    <h1 id="name" class="display text-5xl sm:text-7xl"></h1>
+    <p id="headline" class="mt-4 text-xl text-copper"></p>
+    <svg class="trace my-8" viewBox="0 0 640 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 32H80V8H140V32H200V8H230V32H330V8H450V32H480V8H540V32H640"/></svg>
+    <p id="bio" class="max-w-xl leading-relaxed text-muted"></p>
+  </section>
+  <section id="projects" class="block-s"><h2>Projects</h2><div id="projectList"></div></section>
+  <section id="skills" class="block-s"><h2>Skills</h2><dl id="skillList"></dl></section>
+  <section class="block-s"><h2>Roles</h2><ul id="roleList"></ul></section>
+  <section id="contact" class="block-s"><h2>Contact</h2><ul id="linkList" class="flex flex-wrap gap-6"></ul></section>
+</main>
+<footer class="wrap flex justify-between border-t border-line py-6 text-xs text-muted">
+  <span id="foot"></span>
+  <span class="flex gap-4"><button id="editBtn" hidden>Edit portfolio</button><button id="authBtn">Admin login</button></span>
+</footer>
+<dialog id="editor">
+  <form id="form" class="space-y-4">
+    <h2>Edit portfolio</h2>
+    <label>Name<input name="name" required></label>
+    <label>Headline<input name="headline"></label>
+    <label>Bio<textarea name="bio" rows="4"></textarea></label>
+    <label>Skills, one group per line (Group: skill, skill)<textarea name="skills" rows="4"></textarea></label>
+    <label>Roles, one per line<textarea name="roles" rows="3"></textarea></label>
+    <label>Links, one per line (Label | https://… or mailto:…)<textarea name="links" rows="3"></textarea></label>
+    <div id="projectFields" class="space-y-4"></div>
+    <button type="button" id="addProject" class="btn">Add project</button>
+    <div class="flex justify-end gap-3 border-t border-line pt-4">
+      <button type="button" id="cancel" class="btn">Cancel</button><button class="btn text-copper">Save changes</button>
+    </div>
+  </form>
+</dialog>
+<p id="toast" role="status"></p>
+<script type="module" src="app.js"></script>
+</body>
+</html>

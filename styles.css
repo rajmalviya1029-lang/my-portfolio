@@ -1,0 +1,27 @@
+:root{color-scheme:dark}
+html{scroll-behavior:smooth;scroll-padding-top:4rem}
+body{font-family:'IBM Plex Sans',system-ui,sans-serif}
+.wrap{max-width:52rem;margin:auto;padding-left:1.25rem;padding-right:1.25rem}
+.display,h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.05}
+h2{font-size:1.5rem;margin-bottom:1.5rem}
+.block-s{border-top:1px solid #243044;padding:3.5rem 0}
+a:hover,button:hover{color:#e8b04b}
+:focus-visible{outline:2px solid #e8b04b;outline-offset:3px}
+.trace{width:100%;height:40px;fill:none;stroke:#e8b04b;stroke-width:1}
+.trace path{stroke-dasharray:1;animation:draw 1.8s ease-out both}
+@keyframes draw{from{stroke-dashoffset:1}}
+.project{display:grid;gap:.5rem;padding:1.5rem 0;border-bottom:1px solid #243044}
+.project:hover h3{color:#e8b04b}
+@media(min-width:640px){.project{grid-template-columns:14rem 1fr;gap:2rem}}
+#skillList div{display:flex;flex-wrap:wrap;gap:.25rem 2rem;padding:.75rem 0}
+#skillList dt{width:10rem;font-weight:500}
+#skillList dd,#roleList{color:#8b9bb0}
+#roleList li{padding:.4rem 0}
+dialog{background:#0d1420;color:#e6edf5;border:1px solid #243044;border-radius:6px;width:min(40rem,94vw);max-height:90vh;padding:1.5rem}
+dialog::backdrop{background:#000a}
+label{display:block;font-size:.8rem;color:#8b9bb0}
+input,textarea{display:block;width:100%;margin-top:.3rem;padding:.55rem;background:transparent;color:#e6edf5;border:1px solid #243044;border-radius:4px;font-size:.95rem}
+fieldset{border:1px solid #243044;border-radius:4px;padding:1rem;display:grid;gap:.75rem}
+.btn{border:1px solid #243044;border-radius:4px;padding:.5rem 1rem;font-size:.875rem}
+#toast:not(:empty){position:fixed;bottom:1rem;left:1rem;right:1rem;margin:auto;max-width:30rem;background:#243044;padding:.8rem 1rem;border-radius:4px;z-index:20;user-select:all}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.trace path{animation:none}}
