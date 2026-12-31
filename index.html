@@ -12,6 +12,9 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body class="bg-board text-ink">
+<canvas id="net" aria-hidden="true"></canvas>
+<div id="progress" aria-hidden="true"></div>
+<div id="ring" aria-hidden="true"></div>
 <header class="sticky top-0 z-10 border-b border-line bg-board/80 backdrop-blur">
   <nav class="wrap flex items-center justify-between py-4 text-sm">
     <a href="#top" id="brand" class="font-medium"></a>
@@ -23,9 +26,10 @@
     <div class="flex flex-col-reverse items-start gap-8 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h1 id="name" class="display text-5xl sm:text-7xl"></h1>
+        <p class="typing"><span id="typing">Electronics Engineering Student</span></p>
         <p id="headline" class="mt-4 max-w-lg text-xl text-copper"></p>
       </div>
-      <figure class="photo"><img src="profile.jpg" alt="Profile photo" width="208" height="208" onerror="this.parentElement.hidden=true"></figure>
+      <div class="halo"><figure class="photo"><img src="profile.jpg" alt="Profile photo" width="208" height="208" onerror="this.closest('.halo').hidden=true"></figure></div>
     </div>
     <svg class="trace my-8" viewBox="0 0 640 40" preserveAspectRatio="none" aria-hidden="true">
       <path class="base" d="M0 32H80V8H140V32H200V8H230V32H330V8H450V32H480V8H540V32H640"/>
@@ -87,6 +91,130 @@
     document.body.style.setProperty('--x', `${e.clientX}px`);
     document.body.style.setProperty('--y', `${e.clientY}px`);
   }, { passive: true });
+})();
+</script>
+<script>
+(() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const $ = id => document.getElementById(id);
+
+  // Scroll progress
+  const bar = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    $('progress').style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  };
+  addEventListener('scroll', bar, { passive: true }); addEventListener('resize', bar); bar();
+
+  // Typing subtitle: edit these phrases
+  const words = ['Electronics Engineering Student', 'Web App Builder', 'Arduino & IoT Maker'];
+  let w = 0, n = words[0].length, dir = -1;
+  const type = () => {
+    n += dir;
+    $('typing').textContent = words[w].slice(0, n);
+    let wait = dir > 0 ? 70 : 35;
+    if (n === words[w].length) { dir = -1; wait = 1800; }
+    else if (n === 0) { dir = 1; w = (w + 1) % words.length; wait = 300; }
+    setTimeout(type, wait);
+  };
+  if (!still) setTimeout(type, 1800);
+
+  // Network canvas
+  const c = $('net'), g = c.getContext('2d');
+  const mouse = { x: -999, y: -999 }, ring = { x: -999, y: -999 };
+  let W = 0, H = 0, dots = [], waves = [], hover = null, card = null;
+  const size = () => {
+    const d = Math.min(devicePixelRatio || 1, 2), oldW = W;
+    W = innerWidth; H = innerHeight;
+    c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+    if (W !== oldW) dots = Array.from({ length: Math.min(90, W * H / 14000 | 0) }, (_, i) => ({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: Math.random() * .4 - .2, vy: Math.random() * .4 - .2,
+      rgb: i % 4 ? '232,176,75' : '80,210,230'
+    }));
+    if (still) draw();
+  };
+  const line = (a, b, rgb, alpha) => {
+    g.strokeStyle = `rgba(${rgb},${alpha})`;
+    g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+  };
+  function draw() {
+    g.clearRect(0, 0, W, H); g.lineWidth = .7;
+    dots.forEach((p, i) => {
+      const dx = p.x - mouse.x, dy = p.y - mouse.y, m = Math.hypot(dx, dy) || 1;
+      if (!still) {
+        // push away when close, pull in gently from further out
+        const f = m < 90 ? .6 : m < 200 ? -.12 : 0;
+        p.x += p.vx + dx / m * f; p.y += p.vy + dy / m * f;
+        for (const r of waves) {
+          const a = p.x - r.x, b = p.y - r.y, q = Math.hypot(a, b) || 1;
+          if (Math.abs(q - r.size) < 20) { p.x += a / q * 3 * r.life; p.y += b / q * 3 * r.life; }
+        }
+        p.x = (p.x + W) % W; p.y = (p.y + H) % H;
+      }
+      for (let j = i + 1; j < dots.length; j++) {
+        const q = dots[j], l = Math.hypot(p.x - q.x, p.y - q.y);
+        if (l < 130) line(p, q, p.rgb, (1 - l / 130) * .22);
+      }
+      if (m < 180) line(p, mouse, p.rgb, (1 - m / 180) * .6);
+      for (const [rad, alpha] of [[5, .12], [1.6, .75]]) {
+        g.fillStyle = `rgba(${p.rgb},${alpha})`;
+        g.beginPath(); g.arc(p.x, p.y, rad, 0, 7); g.fill();
+      }
+    });
+    waves = waves.filter(r => r.life > 0);
+    for (const r of waves) {
+      g.strokeStyle = `rgba(232,176,75,${r.life * .5})`;
+      g.beginPath(); g.arc(r.x, r.y, r.size, 0, 7); g.stroke();
+      r.size += 6; r.life -= .018;
+    }
+  }
+  addEventListener('resize', size); size();
+  if (still) return;
+
+  // Cursor ring
+  const follow = () => {
+    let x = mouse.x, y = mouse.y, wd = 30, ht = 30, rad = '50%';
+    if (hover && hover.isConnected) {
+      if (hover.matches('.project')) wd = ht = 64;
+      else {
+        const b = hover.getBoundingClientRect();
+        x = b.left + b.width / 2; y = b.top + b.height / 2;
+        wd = b.width + 16; ht = b.height + 10; rad = '8px';
+      }
+    }
+    ring.x += (x - ring.x) * .2; ring.y += (y - ring.y) * .2;
+    Object.assign($('ring').style, {
+      width: wd + 'px', height: ht + 'px', borderRadius: rad,
+      transform: `translate(${ring.x}px,${ring.y}px) translate(-50%,-50%)`
+    });
+  };
+  const loop = () => { draw(); if (fine) follow(); requestAnimationFrame(loop); };
+  loop();
+
+  const flat = () => { if (card) card.style.transform = ''; card = null; };
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    mouse.x = e.clientX; mouse.y = e.clientY;
+    document.body.classList.add('pointing');
+    const t = e.target, next = t.closest('.project');
+    hover = next || t.closest('a, button');
+    if (next !== card) flat();
+    card = next;
+    if (!card) return;
+    const b = card.getBoundingClientRect();
+    const px = e.clientX - b.left, py = e.clientY - b.top;
+    card.style.setProperty('--mx', px + 'px');
+    card.style.setProperty('--my', py + 'px');
+    card.style.transform = `perspective(700px) rotateX(${(.5 - py / b.height) * 8}deg) rotateY(${(px / b.width - .5) * 8}deg) translateY(-4px)`;
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => {
+    mouse.x = mouse.y = -999; hover = null; flat();
+    document.body.classList.remove('pointing');
+  });
+  addEventListener('pointerdown', e => {
+    if (!e.target.closest('dialog')) waves.push({ x: e.clientX, y: e.clientY, size: 0, life: 1 });
+  });
 })();
 </script>
 <script type="module" src="app.js"></script>
