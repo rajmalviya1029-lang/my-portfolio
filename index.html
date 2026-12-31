@@ -21,10 +21,10 @@ nav div{display:flex;gap:1.4rem;text-transform:uppercase}
 .cta{display:inline-block;background:var(--ink);color:#fff;padding:.7rem 1.3rem;border-radius:4px;font-weight:600;border:0;cursor:pointer;transition:.2s}
 .cta:hover{background:var(--or);color:var(--ink);translate:0 -2px}
 .hero{position:relative;height:min(46rem,90vw);min-height:30rem;overflow:hidden}
-.big{position:absolute;left:0;right:0;top:46%;text-align:center;text-transform:uppercase;font-size:min(11vw,7.5rem);white-space:nowrap}
+.big{position:absolute;left:0;right:0;bottom:3.5rem;text-align:center;text-transform:uppercase;font-size:min(12vw,9.5rem);white-space:nowrap}
 .big.line{z-index:3;color:transparent;-webkit-text-stroke:1px #fff;pointer-events:none}
-.shape{position:absolute;bottom:0;left:50%;translate:-50%;width:min(26rem,60vw);height:70%;background:var(--or);clip-path:polygon(0 25%,25% 25%,25% 0,50% 0,50% 25%,75% 25%,75% 0,100% 0,100% 100%,0 100%)}
-.person{position:absolute;z-index:2;bottom:0;left:50%;translate:-50%;height:92%;max-width:90%;object-fit:contain;object-position:bottom;filter:grayscale(1)}
+.shape{position:absolute;bottom:0;left:50%;translate:-50%;width:min(21rem,54vw);height:55%;background:var(--or);clip-path:polygon(0 25%,25% 25%,25% 0,50% 0,50% 25%,75% 25%,75% 0,100% 0,100% 100%,0 100%)}
+.person{position:absolute;z-index:2;bottom:0;left:50%;translate:-50%;height:74%;max-width:90%;object-fit:contain;object-position:bottom;filter:grayscale(1)}
 .person.boxed{height:62%;width:min(18rem,56vw);object-fit:cover;border-radius:20rem 20rem 0 0}
 .spin{position:relative;z-index:4;display:block;width:8rem;height:8rem;margin:-4rem auto;background:var(--ink);border-radius:50%;color:#fff}
 .spin svg{width:100%;height:100%;animation:turn 12s linear infinite;fill:#fff;font-size:11px;letter-spacing:3px}
@@ -86,10 +86,10 @@ fieldset{border:1px solid #0004;border-radius:6px;padding:1rem;display:grid;gap:
 </nav></header>
 <main id="top">
   <div class="hero">
-    <p class="big display">I’m an<br>Electronics<br>Maker</p>
+    <p class="big display">Electronics<br>Maker</p>
     <div class="shape"></div>
     <img class="person" src="hero.png" alt="Profile photo" onerror="this.onerror=null;this.src='profile.jpg';this.classList.add('boxed')">
-    <p class="big line display" aria-hidden="true">I’m an<br>Electronics<br>Maker</p>
+    <p class="big line display" aria-hidden="true">Electronics<br>Maker</p>
   </div>
   <a class="spin" href="#about" aria-label="Scroll down">
     <svg viewBox="0 0 100 100"><path id="c" fill="none" d="M50 11a39 39 0 1 1-.1 0"/><text><textPath href="#c" textLength="240">SCROLL DOWN • SCROLL DOWN •</textPath></text></svg><b>↓</b>
