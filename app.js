@@ -8,7 +8,7 @@ const firebaseConfig = {
   appId: "1:614998873309:web:7fbf0dee21d24eb17bb734",
   measurementId: "G-FCXLS0ZYNQ"
 };
-const ADMIN_UID = "PASTE_YOUR_UID";
+const ADMIN_UID = "b4atAUuuf0ggmb3vDFayy6rl6Ip1";
 
 // Shown until you save from the editor.
 let data = {
