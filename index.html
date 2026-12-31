@@ -3,224 +3,193 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Electronics student portfolio</title>
-<meta name="description" content="Web apps and IoT hardware by a B.Tech Electronics student at SAREC Mirzapur.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script>tailwind.config={theme:{extend:{colors:{board:'#0d1420',line:'#243044',ink:'#e6edf5',muted:'#8b9bb0',copper:'#e8b04b'}}}}</script>
+<title>Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* layout safety: keeps effects out of the page flow even if styles.css is old */
-#net{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-#progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:30;transform:scaleX(0);transform-origin:0 50%}
-#ring{display:none;position:fixed;top:0;left:0;pointer-events:none}
+:root{--cream:#f1ece7;--ink:#191919;--or:#ff8a00}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:5rem}
+body{font-family:'Public Sans',system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6}
+a{color:inherit;text-decoration:none}ul{list-style:none}
+:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+.wrap{max-width:68rem;margin:auto;padding:0 1.25rem}
+.display,h1,h2{font-family:'Archivo Black',Impact,sans-serif;font-weight:400;line-height:1.05}
+header{position:sticky;top:0;z-index:20;background:var(--cream);border-bottom:1px solid #0001}
+nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding-top:.9rem;padding-bottom:.9rem;font-weight:600;font-size:.85rem}
+nav div{display:flex;gap:1.4rem;text-transform:uppercase}
+.cta{display:inline-block;background:var(--ink);color:#fff;padding:.7rem 1.3rem;border-radius:4px;font-weight:600;border:0;cursor:pointer;transition:.2s}
+.cta:hover{background:var(--or);color:var(--ink);translate:0 -2px}
+.hero{position:relative;height:min(46rem,90vw);min-height:30rem;overflow:hidden}
+.big{position:absolute;left:0;right:0;top:46%;text-align:center;text-transform:uppercase;font-size:min(11vw,7.5rem);white-space:nowrap}
+.big.line{z-index:3;color:transparent;-webkit-text-stroke:1px #fff;pointer-events:none}
+.shape{position:absolute;bottom:0;left:50%;translate:-50%;width:min(26rem,60vw);height:70%;background:var(--or);clip-path:polygon(0 25%,25% 25%,25% 0,50% 0,50% 25%,75% 25%,75% 0,100% 0,100% 100%,0 100%)}
+.person{position:absolute;z-index:2;bottom:0;left:50%;translate:-50%;height:92%;max-width:90%;object-fit:contain;object-position:bottom;filter:grayscale(1)}
+.person.boxed{height:62%;width:min(18rem,56vw);object-fit:cover;border-radius:20rem 20rem 0 0}
+.spin{position:relative;z-index:4;display:block;width:8rem;height:8rem;margin:-4rem auto;background:var(--ink);border-radius:50%;color:#fff}
+.spin svg{width:100%;height:100%;animation:turn 12s linear infinite;fill:#fff;font-size:11px;letter-spacing:3px}
+.spin b{position:absolute;inset:2rem;border-radius:50%;background:var(--or);display:grid;place-items:center;font-size:1.6rem}
+@keyframes turn{to{rotate:360deg}}
+.dark{background:var(--ink);color:#fff;padding:6rem 0 4rem}
+.about{display:grid;gap:3rem;align-items:center}
+@media(min-width:800px){.about{grid-template-columns:1.1fr 1fr}}
+.hello{font-size:1.6rem;color:#777;font-weight:600}
+.dark h1{font-size:clamp(2rem,6vw,3.2rem);text-transform:uppercase}
+#headline{color:var(--or);font-weight:600;margin:.8rem 0}
+#bio{color:#bbb}
+.stats li{display:flex;align-items:baseline;gap:1rem;padding:1rem 0;border-bottom:1px solid #fff2;max-width:18rem}
+.stats b{font-size:1.7rem}
+.shot{width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(1);border-radius:8px;transition:.4s}
+.shot:hover{filter:none;transform:scale(1.03)}
+.sec{padding-top:5rem}
+h2{font-size:clamp(1.8rem,5vw,2.6rem);text-align:center;margin-bottom:2rem}
+#projectList{display:grid;gap:1.5rem}
+.project{position:relative;display:grid;align-content:center;background:#fff;border-radius:10px;padding:2rem;gap:.8rem;transition:translate .3s,box-shadow .3s}
+.project:hover{translate:0 -6px;box-shadow:0 18px 40px #0002}
+.project h3{font-size:1.5rem}
+.project h3+p{display:inline-block;margin-top:.6rem;background:#ff8a0026;border-radius:4px;padding:.1rem .7rem;font-size:.8rem;font-weight:600}
+.project a{display:inline-block;margin-top:1rem;font-weight:600;border-bottom:3px solid var(--or)}
+.project a::after{content:"";position:absolute;inset:0}
+.cover{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px}
+@media(min-width:800px){.project:has(.cover){grid-template-columns:1fr 1fr;column-gap:2rem}.cover{grid-row:span 2;align-self:center}}
+#skillList>div{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin-bottom:1rem}
+#skillList dt{width:100%;text-align:center;font-weight:600}
+#skillList dd{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
+.pill,#linkList a{display:inline-block;border:2px solid var(--ink);border-radius:99px;padding:.35rem 1.1rem;font-weight:600;transition:.2s}
+.pill:hover,#linkList a:hover{background:var(--or);border-color:var(--or)}
+#roleList{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+#roleList li{background:var(--ink);color:#fff;border-bottom:6px solid var(--or);border-radius:8px;padding:1.5rem;font-weight:600}
+.gallery{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))}
+.contact{margin-top:5rem;background:var(--or);text-align:center;padding:4rem 1.25rem}
+.mail{display:block;font-size:clamp(1.1rem,4.5vw,2.4rem);overflow-wrap:anywhere;margin-bottom:1.5rem}
+#linkList{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;margin-top:1.5rem}
+footer{display:flex;justify-content:space-between;padding-top:1.5rem;padding-bottom:1.5rem;font-size:.8rem}
+footer button{background:none;border:0;font:inherit;cursor:pointer;margin-left:1rem}
+dialog{margin:auto;background:var(--cream);border:2px solid var(--ink);border-radius:10px;width:min(40rem,94vw);max-height:90vh;padding:1.5rem}
+dialog::backdrop{background:#000a}
+#form,#projectFields{display:grid;gap:1rem}
+label{display:block;font-size:.85rem;font-weight:600}
+input,textarea{display:block;width:100%;padding:.55rem;border:1px solid #0004;border-radius:4px;font:inherit;background:#fff}
+fieldset{border:1px solid #0004;border-radius:6px;padding:1rem;display:grid;gap:.7rem}
+.btn{padding:.5rem 1rem;border:2px solid var(--ink);border-radius:4px;background:none;font:inherit;font-weight:600;cursor:pointer}
+#toast:not(:empty){position:fixed;bottom:1rem;left:1rem;right:1rem;margin:auto;max-width:30rem;background:var(--ink);color:#fff;padding:.8rem 1rem;border-radius:6px;z-index:30;user-select:all}
+.reveal{opacity:0;translate:0 24px;transition:opacity .6s,translate .6s}.reveal.in{opacity:1;translate:0 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
-<link rel="stylesheet" href="styles.css?v=4">
+<script>function drop(i){const g=i.parentElement;i.remove();if(!g.children.length)g.closest("section").hidden=true}</script>
 </head>
-<body class="bg-board text-ink">
-<canvas id="net" aria-hidden="true"></canvas>
-<div id="progress" aria-hidden="true"></div>
-<div id="ring" aria-hidden="true"></div>
-<header class="sticky top-0 z-10 border-b border-line bg-board/80 backdrop-blur">
-  <nav class="wrap flex items-center justify-between py-4 text-sm">
-    <a href="#top" id="brand" class="font-medium"></a>
-    <div class="flex gap-5 text-muted"><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#contact">Contact</a></div>
-  </nav>
-</header>
-<main id="top" class="wrap">
-  <section class="py-16 sm:py-24">
-    <div class="flex flex-col-reverse items-start gap-8 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h1 id="name" class="display text-5xl sm:text-7xl"></h1>
-        <p class="typing"><span id="typing">Electronics Engineering Student</span></p>
-        <p id="headline" class="mt-4 max-w-lg text-xl text-copper"></p>
-      </div>
-      <div class="halo"><figure class="photo"><img src="profile.jpg" alt="Profile photo" width="208" height="208" onerror="this.closest('.halo').hidden=true"></figure></div>
+<body>
+<header><nav class="wrap">
+  <a href="#top" id="brand" class="display"></a>
+  <div><a href="#about">About</a><a href="#projects">Projects</a><a href="#contact">Contact</a></div>
+  <a class="cta" href="mailto:rajmalviya1029@gmail.com">Email me</a>
+</nav></header>
+<main id="top">
+  <div class="hero">
+    <p class="big display">I’m an<br>Electronics<br>Maker</p>
+    <div class="shape"></div>
+    <img class="person" src="hero.png" alt="Profile photo" onerror="this.onerror=null;this.src='profile.jpg';this.classList.add('boxed')">
+    <p class="big line display" aria-hidden="true">I’m an<br>Electronics<br>Maker</p>
+  </div>
+  <a class="spin" href="#about" aria-label="Scroll down">
+    <svg viewBox="0 0 100 100"><path id="c" fill="none" d="M50 11a39 39 0 1 1-.1 0"/><text><textPath href="#c" textLength="240">SCROLL DOWN • SCROLL DOWN •</textPath></text></svg><b>↓</b>
+  </a>
+  <section id="about" class="dark"><div class="wrap about">
+    <div>
+      <p class="hello">HELLO</p><h1 id="name"></h1><p id="headline"></p><p id="bio"></p>
+      <ul class="stats"><li><b id="count">4</b>Projects</li><li><b>3</b>Ambassador and lead roles</li><li><b>1st</b>Year of B.Tech</li></ul>
     </div>
-    <svg class="trace my-8" viewBox="0 0 640 40" preserveAspectRatio="none" aria-hidden="true">
-      <path class="base" d="M0 32H80V8H140V32H200V8H230V32H330V8H450V32H480V8H540V32H640"/>
-      <path class="pulse" pathLength="1" d="M0 32H80V8H140V32H200V8H230V32H330V8H450V32H480V8H540V32H640"/>
-    </svg>
-    <p id="bio" class="max-w-xl leading-relaxed text-muted"></p>
+    <img class="shot" src="about.jpg" alt="At work" onerror="this.remove()">
+  </div></section>
+  <section id="projects" class="wrap sec"><h2>Featured projects</h2><div id="projectList"></div></section>
+  <section id="skills" class="wrap sec"><h2>Skills</h2><dl id="skillList"></dl></section>
+  <section class="wrap sec"><h2>Roles</h2><ul id="roleList"></ul></section>
+  <section class="wrap sec"><h2>Gallery</h2><div class="gallery"><img class="shot" src="gallery1.jpg" alt="Gallery photo 1" onerror="drop(this)"><img class="shot" src="gallery2.jpg" alt="Gallery photo 2" onerror="drop(this)"><img class="shot" src="gallery3.jpg" alt="Gallery photo 3" onerror="drop(this)"><img class="shot" src="gallery4.jpg" alt="Gallery photo 4" onerror="drop(this)"></div></section>
+  <section id="contact" class="contact">
+    <h2>Let’s work together</h2>
+    <a class="mail display" href="mailto:rajmalviya1029@gmail.com">rajmalviya1029@gmail.com</a>
+    <a class="cta" href="https://mail.google.com/mail/?view=cm&fs=1&to=rajmalviya1029@gmail.com" target="_blank" rel="noopener">Write in Gmail</a>
+    <ul id="linkList"></ul>
   </section>
-  <section id="projects" class="block-s"><h2>Projects</h2><div id="projectList" class="grid gap-4 sm:grid-cols-2"></div></section>
-  <section id="skills" class="block-s"><h2>Skills</h2><dl id="skillList"></dl></section>
-  <section class="block-s"><h2>Roles</h2><ul id="roleList"></ul></section>
-  <section id="contact" class="block-s"><h2>Contact</h2><ul id="linkList" class="flex flex-wrap gap-3"></ul></section>
 </main>
-<footer class="wrap flex justify-between border-t border-line py-6 text-xs text-muted">
-  <span id="foot"></span>
-  <span class="flex gap-4"><button id="editBtn" hidden>Edit portfolio</button><button id="authBtn">Admin login</button></span>
-</footer>
+<footer class="wrap"><span id="foot"></span><span><button id="editBtn" hidden>Edit portfolio</button><button id="authBtn">Admin login</button></span></footer>
 <dialog id="editor">
-  <form id="form" class="space-y-4">
-    <h2>Edit portfolio</h2>
+  <form id="form">
+    <h3>Edit portfolio</h3>
     <label>Name<input name="name" required></label>
     <label>Headline<input name="headline"></label>
     <label>Bio<textarea name="bio" rows="4"></textarea></label>
     <label>Skills, one group per line (Group: skill, skill)<textarea name="skills" rows="4"></textarea></label>
     <label>Roles, one per line<textarea name="roles" rows="3"></textarea></label>
     <label>Links, one per line (Label | https://… or mailto:…)<textarea name="links" rows="3"></textarea></label>
-    <div id="projectFields" class="space-y-4"></div>
+    <div id="projectFields"></div>
     <button type="button" id="addProject" class="btn">Add project</button>
-    <div class="flex justify-end gap-3 border-t border-line pt-4">
-      <button type="button" id="cancel" class="btn">Cancel</button><button class="btn text-copper">Save changes</button>
-    </div>
+    <button type="button" id="cancel" class="btn">Cancel</button><button class="cta">Save changes</button>
   </form>
 </dialog>
 <p id="toast" role="status"></p>
 <script>
-// Visual effects only. Runs before app.js so it sees every render.
 (() => {
-  const seen = new Set();
-  const io = 'IntersectionObserver' in window && new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add('in'); io.unobserve(e.target);
-    if (e.target.matches('.project')) seen.add(e.target.textContent);
-  }), { rootMargin: '0px 0px -40px' });
-  const reveal = (node, i = 0) => {
-    if (!io) return;
-    node.style.setProperty('--d', `${i * 90}ms`);
-    node.classList.add('reveal'); io.observe(node);
-  };
-  document.querySelectorAll('main > section').forEach((s, i) => reveal(s, i ? 0 : 1));
-  const watch = (id, fn) => new MutationObserver(fn).observe(document.getElementById(id), { childList: true });
-  watch('projectList', () => document.querySelectorAll('.project').forEach((c, i) => {
-    if (!seen.has(c.textContent)) reveal(c, i % 4);
+  const $ = id => document.getElementById(id);
+  const io = window.IntersectionObserver && new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }));
-  // Turn "a, b (c, d)" into pills, keeping commas inside brackets.
+  const reveal = n => { if (io) { n.classList.add('reveal'); io.observe(n); } };
+  document.querySelectorAll('main > section').forEach(reveal);
+  const watch = (id, fn) => new MutationObserver(fn).observe($(id), { childList: true });
+  const photos = [['rome','rome-it'],['buddy','desk-buddy'],['fight','game'],['medical','compliance']];
+  watch('projectList', () => {
+    const cards = document.querySelectorAll('.project');
+    $('count').textContent = cards.length;
+    cards.forEach(card => {
+      const title = card.querySelector('h3').textContent;
+      const hit = photos.find(p => title.toLowerCase().includes(p[0]));
+      if (!hit || card.querySelector('img')) return;
+      const img = Object.assign(new Image(), { src: hit[1] + '.jpg', alt: title, className: 'cover' });
+      img.onerror = () => img.remove();
+      card.prepend(img);
+    });
+  });
   watch('skillList', () => document.querySelectorAll('#skillList dd').forEach(dd => {
     const items = dd.textContent.split(/,(?![^()]*\))/).map(s => s.trim()).filter(Boolean);
     dd.replaceChildren(...items.map(t => Object.assign(document.createElement('span'), { className: 'pill', textContent: t })));
   }));
-  addEventListener('pointermove', e => {
-    document.body.style.setProperty('--x', `${e.clientX}px`);
-    document.body.style.setProperty('--y', `${e.clientY}px`);
-  }, { passive: true });
 })();
 </script>
+<canvas id="trail" aria-hidden="true" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:25"></canvas>
 <script>
+// Black triangles that follow the mouse
 (() => {
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const $ = id => document.getElementById(id);
-
-  // Scroll progress
-  const bar = () => {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    $('progress').style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
-  };
-  addEventListener('scroll', bar, { passive: true }); addEventListener('resize', bar); bar();
-
-  // Typing subtitle: edit these phrases
-  const words = ['Electronics Engineering Student', 'Web App Builder', 'Arduino & IoT Maker'];
-  let w = 0, n = words[0].length, dir = -1;
-  const type = () => {
-    n += dir;
-    $('typing').textContent = words[w].slice(0, n);
-    let wait = dir > 0 ? 70 : 35;
-    if (n === words[w].length) { dir = -1; wait = 1800; }
-    else if (n === 0) { dir = 1; w = (w + 1) % words.length; wait = 300; }
-    setTimeout(type, wait);
-  };
-  if (!still) setTimeout(type, 1800);
-
-  // Network canvas
-  const c = $('net'), g = c.getContext('2d');
-  const mouse = { x: -999, y: -999 }, ring = { x: -999, y: -999 };
-  let W = 0, H = 0, dots = [], waves = [], hover = null, card = null;
+  if (matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches) return;
+  const c = document.getElementById('trail'), g = c.getContext('2d');
+  let parts = [], running = false, last = 0;
   const size = () => {
-    const d = Math.min(devicePixelRatio || 1, 2), oldW = W;
-    W = innerWidth; H = innerHeight;
-    c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
-    if (W !== oldW) dots = Array.from({ length: Math.min(90, W * H / 14000 | 0) }, (_, i) => ({
-      x: Math.random() * W, y: Math.random() * H,
-      vx: Math.random() * .4 - .2, vy: Math.random() * .4 - .2,
-      rgb: i % 4 ? '232,176,75' : '80,210,230'
-    }));
-    if (still) draw();
+    const d = Math.min(devicePixelRatio || 1, 2);
+    c.width = innerWidth * d; c.height = innerHeight * d; g.setTransform(d, 0, 0, d, 0, 0);
   };
-  const line = (a, b, rgb, alpha) => {
-    g.strokeStyle = `rgba(${rgb},${alpha})`;
-    g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
-  };
-  function draw() {
-    g.clearRect(0, 0, W, H); g.lineWidth = .7;
-    dots.forEach((p, i) => {
-      const dx = p.x - mouse.x, dy = p.y - mouse.y, m = Math.hypot(dx, dy) || 1;
-      if (!still) {
-        // push away when close, pull in gently from further out
-        const f = m < 90 ? .6 : m < 200 ? -.12 : 0;
-        p.x += p.vx + dx / m * f; p.y += p.vy + dy / m * f;
-        for (const r of waves) {
-          const a = p.x - r.x, b = p.y - r.y, q = Math.hypot(a, b) || 1;
-          if (Math.abs(q - r.size) < 20) { p.x += a / q * 3 * r.life; p.y += b / q * 3 * r.life; }
-        }
-        p.x = (p.x + W) % W; p.y = (p.y + H) % H;
-      }
-      for (let j = i + 1; j < dots.length; j++) {
-        const q = dots[j], l = Math.hypot(p.x - q.x, p.y - q.y);
-        if (l < 130) line(p, q, p.rgb, (1 - l / 130) * .22);
-      }
-      if (m < 180) line(p, mouse, p.rgb, (1 - m / 180) * .6);
-      for (const [rad, alpha] of [[5, .12], [1.6, .75]]) {
-        g.fillStyle = `rgba(${p.rgb},${alpha})`;
-        g.beginPath(); g.arc(p.x, p.y, rad, 0, 7); g.fill();
-      }
-    });
-    waves = waves.filter(r => r.life > 0);
-    for (const r of waves) {
-      g.strokeStyle = `rgba(232,176,75,${r.life * .5})`;
-      g.beginPath(); g.arc(r.x, r.y, r.size, 0, 7); g.stroke();
-      r.size += 6; r.life -= .018;
-    }
-  }
   addEventListener('resize', size); size();
-  if (still) return;
-
-  // Cursor ring
-  const follow = () => {
-    let x = mouse.x, y = mouse.y, wd = 30, ht = 30, rad = '50%';
-    if (hover && hover.isConnected) {
-      if (hover.matches('.project')) wd = ht = 64;
-      else {
-        const b = hover.getBoundingClientRect();
-        x = b.left + b.width / 2; y = b.top + b.height / 2;
-        wd = b.width + 16; ht = b.height + 10; rad = '8px';
-      }
+  const draw = () => {
+    g.clearRect(0, 0, innerWidth, innerHeight);
+    parts = parts.filter(p => (p.life -= .018) > 0);
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy; p.a += p.spin;
+      const r = p.r * p.life;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.a);
+      g.beginPath(); g.moveTo(0, -r); g.lineTo(r * .87, r / 2); g.lineTo(-r * .87, r / 2); g.closePath();
+      g.globalAlpha = p.life; g.fillStyle = '#000'; g.fill();
+      g.strokeStyle = '#ff8a00'; g.lineWidth = 1; g.stroke(); // keeps them visible on dark sections
+      g.restore();
     }
-    ring.x += (x - ring.x) * .2; ring.y += (y - ring.y) * .2;
-    Object.assign($('ring').style, {
-      width: wd + 'px', height: ht + 'px', borderRadius: rad,
-      transform: `translate(${ring.x}px,${ring.y}px) translate(-50%,-50%)`
-    });
+    running = parts.length > 0;
+    if (running) requestAnimationFrame(draw);
   };
-  const loop = () => { draw(); if (fine) follow(); requestAnimationFrame(loop); };
-  loop();
-
-  const flat = () => { if (card) card.style.transform = ''; card = null; };
   addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
-    mouse.x = e.clientX; mouse.y = e.clientY;
-    document.body.classList.add('pointing');
-    const t = e.target, next = t.closest('.project');
-    hover = next || t.closest('a, button');
-    if (next !== card) flat();
-    card = next;
-    if (!card) return;
-    const b = card.getBoundingClientRect();
-    const px = e.clientX - b.left, py = e.clientY - b.top;
-    card.style.setProperty('--mx', px + 'px');
-    card.style.setProperty('--my', py + 'px');
-    card.style.transform = `perspective(700px) rotateX(${(.5 - py / b.height) * 8}deg) rotateY(${(px / b.width - .5) * 8}deg) translateY(-4px)`;
+    if (e.pointerType !== 'mouse' || e.timeStamp - last < 25) return;
+    last = e.timeStamp;
+    parts.push({ x: e.clientX, y: e.clientY, vx: Math.random() * 1.6 - .8, vy: Math.random() * 1.6 - .4,
+      a: Math.random() * 6, spin: Math.random() * .16 - .08, r: 6 + Math.random() * 7, life: 1 });
+    if (!running) { running = true; requestAnimationFrame(draw); }
   }, { passive: true });
-  document.documentElement.addEventListener('pointerleave', () => {
-    mouse.x = mouse.y = -999; hover = null; flat();
-    document.body.classList.remove('pointing');
-  });
-  addEventListener('pointerdown', e => {
-    if (!e.target.closest('dialog')) waves.push({ x: e.clientX, y: e.clientY, size: 0, life: 1 });
-  });
 })();
 </script>
 <script type="module" src="app.js"></script>
