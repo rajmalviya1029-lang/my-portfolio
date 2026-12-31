@@ -75,10 +75,31 @@ fieldset{border:1px solid #0004;border-radius:6px;padding:1rem;display:grid;gap:
 #toast:not(:empty){position:fixed;bottom:1rem;left:1rem;right:1rem;margin:auto;max-width:30rem;background:var(--ink);color:#fff;padding:.8rem 1rem;border-radius:6px;z-index:30;user-select:all}
 .reveal{opacity:0;translate:0 24px;transition:opacity .6s,translate .6s}.reveal.in{opacity:1;translate:0 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+#net{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:40;background:var(--or);box-shadow:0 0 10px var(--or);transform:scaleX(0);transform-origin:0 50%}
+.status{display:inline-flex;align-items:center;gap:.55rem;margin-bottom:1rem;padding:.3rem .85rem;border:1px solid #fff3;border-radius:99px;font-size:.8rem}
+.status i{width:.5rem;height:.5rem;border-radius:50%;background:#3ddc84;animation:ping 1.8s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 #3ddc8499}100%{box-shadow:0 0 0 .55rem #3ddc8400}}
+.actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.5rem}
+.actions .cta{background:var(--or);color:var(--ink)}
+.actions .ghost{background:none;color:#fff;border:1px solid #fff5}
+.actions .ghost:hover{color:#fff;border-color:var(--or);box-shadow:0 0 20px #ff8a0066}
+.ghost span{display:inline-block;transition:translate .2s}.ghost:hover span{translate:5px 0}
+.frame{position:relative;isolation:isolate}
+.frame::before{content:"";position:absolute;inset:-6%;z-index:-1;border-radius:50%;background:radial-gradient(circle,#ff8a00aa,transparent 68%);filter:blur(18px);animation:breathe 3s ease-in-out infinite alternate}
+@keyframes breathe{from{opacity:.4;scale:.95}to{opacity:.9;scale:1.05}}
+.frame .shot{display:block;border-radius:2rem;border:1px solid #fff4}
+.frame::after{content:"";position:absolute;inset:0;border-radius:2rem;pointer-events:none;box-shadow:inset 0 0 40px 10px #19191999}
+.project{transition:translate .3s,box-shadow .3s,transform .2s}
+.project::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;border:0;pointer-events:none;opacity:.25;background:radial-gradient(260px circle at var(--mx,-300px) var(--my,-300px),var(--or),#0000 70%),#19191922;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.project:hover::before{opacity:1}
 </style>
 <script>function drop(i){const g=i.parentElement;i.remove();if(!g.children.length)g.closest("section").hidden=true}</script>
 </head>
 <body>
+<canvas id="net" aria-hidden="true"></canvas>
+<div id="progress" aria-hidden="true"></div>
 <header><nav class="wrap">
   <a href="#top" id="brand" class="display"></a>
   <div><a href="#about">About</a><a href="#projects">Projects</a><a href="#contact">Contact</a></div>
@@ -96,10 +117,11 @@ fieldset{border:1px solid #0004;border-radius:6px;padding:1rem;display:grid;gap:
   </a>
   <section id="about" class="dark"><div class="wrap about">
     <div>
-      <p class="hello">HELLO</p><h1 id="name"></h1><p id="headline"></p><p id="bio"></p>
+      <p class="hello">HELLO</p><p class="status"><i></i>Available for internships &amp; collabs</p><h1 id="name"></h1><p id="headline"></p><p id="bio"></p>
+      <div class="actions"><a class="cta" href="#projects">View Projects</a><a class="cta ghost" href="resume.pdf" download>Download Resume <span aria-hidden="true">→</span></a></div>
       <ul class="stats"><li><b id="count">4</b>Projects</li><li><b>3</b>Ambassador and lead roles</li><li><b>1st</b>Year of B.Tech</li></ul>
     </div>
-    <img class="shot" src="about.jpg" alt="At work" onerror="this.remove()">
+    <div class="frame"><img class="shot" src="about.jpg" alt="Profile photo" onerror="this.parentElement.remove()"></div>
   </div></section>
   <section id="projects" class="wrap sec"><h2>Featured projects</h2><div id="projectList"></div></section>
   <section id="skills" class="wrap sec"><h2>Skills</h2><dl id="skillList"></dl></section>
@@ -190,6 +212,75 @@ fieldset{border:1px solid #0004;border-radius:6px;padding:1rem;display:grid;gap:
       a: Math.random() * 6, spin: Math.random() * .16 - .08, r: 6 + Math.random() * 7, life: 1 });
     if (!running) { running = true; requestAnimationFrame(draw); }
   }, { passive: true });
+})();
+</script>
+<script>
+(() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const bar = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    document.getElementById('progress').style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  };
+  addEventListener('scroll', bar, { passive: true }); bar();
+
+  // Circuit background
+  const c = document.getElementById('net'), g = c.getContext('2d'), mouse = { x: -999, y: -999 };
+  let W = 0, H = 0, dots = [], waves = [];
+  const size = () => {
+    const d = Math.min(devicePixelRatio || 1, 2), old = W;
+    W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+    if (W !== old) dots = Array.from({ length: Math.min(fine ? 70 : 28, W * H / 15000 | 0) }, (_, i) => ({
+      x: Math.random() * W, y: Math.random() * H, vx: Math.random() * .4 - .2, vy: Math.random() * .4 - .2,
+      rgb: i % 4 ? '230,120,0' : '0,140,170'
+    }));
+    if (still) draw();
+  };
+  const line = (a, b, rgb, o) => {
+    g.strokeStyle = `rgba(${rgb},${o})`; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+  };
+  function draw() {
+    g.clearRect(0, 0, W, H);
+    dots.forEach((p, i) => {
+      const dx = p.x - mouse.x, dy = p.y - mouse.y, m = Math.hypot(dx, dy) || 1;
+      if (!still) {
+        const f = m < 90 ? .6 : m < 190 ? -.12 : 0;
+        p.x = (p.x + p.vx + dx / m * f + W) % W; p.y = (p.y + p.vy + dy / m * f + H) % H;
+      }
+      for (let j = i + 1; j < dots.length; j++) {
+        const l = Math.hypot(p.x - dots[j].x, p.y - dots[j].y);
+        if (l < 130) line(p, dots[j], p.rgb, (1 - l / 130) * .25);
+      }
+      if (m < 180) line(p, mouse, p.rgb, (1 - m / 180) * .7);
+      g.fillStyle = `rgba(${p.rgb},.6)`; g.beginPath(); g.arc(p.x, p.y, 2, 0, 7); g.fill();
+    });
+    waves = waves.filter(r => r.o > 0);
+    for (const r of waves) {
+      g.strokeStyle = `rgba(230,120,0,${r.o})`; g.beginPath(); g.arc(r.x, r.y, r.s, 0, 7); g.stroke();
+      r.s += 5; r.o -= .015;
+    }
+  }
+  addEventListener('resize', size); size();
+  if (still) return;
+  const loop = () => { draw(); requestAnimationFrame(loop); };
+  loop();
+  addEventListener('pointerdown', e => waves.push({ x: e.clientX, y: e.clientY, s: 0, o: .7 }));
+  if (!fine) return;
+
+  // Cursor lines, card tilt and border spotlight
+  let card = null;
+  const flat = () => { if (card) card.style.transform = ''; card = null; };
+  addEventListener('pointermove', e => {
+    mouse.x = e.clientX; mouse.y = e.clientY;
+    const next = e.target.closest('.project');
+    if (next !== card) flat();
+    card = next;
+    if (!card) return;
+    const b = card.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+    card.style.setProperty('--mx', x + 'px'); card.style.setProperty('--my', y + 'px');
+    card.style.transform = `perspective(900px) rotateX(${(.5 - y / b.height) * 5}deg) rotateY(${(x / b.width - .5) * 5}deg)`;
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { mouse.x = mouse.y = -999; flat(); });
 })();
 </script>
 <script type="module" src="app.js"></script>
