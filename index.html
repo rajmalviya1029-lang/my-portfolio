@@ -12,23 +12,31 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body class="bg-board text-ink">
-<header class="sticky top-0 z-10 border-b border-line bg-board/90 backdrop-blur">
+<header class="sticky top-0 z-10 border-b border-line bg-board/80 backdrop-blur">
   <nav class="wrap flex items-center justify-between py-4 text-sm">
     <a href="#top" id="brand" class="font-medium"></a>
     <div class="flex gap-5 text-muted"><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#contact">Contact</a></div>
   </nav>
 </header>
 <main id="top" class="wrap">
-  <section class="py-20 sm:py-28">
-    <h1 id="name" class="display text-5xl sm:text-7xl"></h1>
-    <p id="headline" class="mt-4 text-xl text-copper"></p>
-    <svg class="trace my-8" viewBox="0 0 640 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 32H80V8H140V32H200V8H230V32H330V8H450V32H480V8H540V32H640"/></svg>
+  <section class="py-16 sm:py-24">
+    <div class="flex flex-col-reverse items-start gap-8 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h1 id="name" class="display text-5xl sm:text-7xl"></h1>
+        <p id="headline" class="mt-4 max-w-lg text-xl text-copper"></p>
+      </div>
+      <figure class="photo"><img src="profile.jpg" alt="Profile photo" width="208" height="208" onerror="this.parentElement.hidden=true"></figure>
+    </div>
+    <svg class="trace my-8" viewBox="0 0 640 40" preserveAspectRatio="none" aria-hidden="true">
+      <path class="base" d="M0 32H80V8H140V32H200V8H230V32H330V8H450V32H480V8H540V32H640"/>
+      <path class="pulse" pathLength="1" d="M0 32H80V8H140V32H200V8H230V32H330V8H450V32H480V8H540V32H640"/>
+    </svg>
     <p id="bio" class="max-w-xl leading-relaxed text-muted"></p>
   </section>
-  <section id="projects" class="block-s"><h2>Projects</h2><div id="projectList"></div></section>
+  <section id="projects" class="block-s"><h2>Projects</h2><div id="projectList" class="grid gap-4 sm:grid-cols-2"></div></section>
   <section id="skills" class="block-s"><h2>Skills</h2><dl id="skillList"></dl></section>
   <section class="block-s"><h2>Roles</h2><ul id="roleList"></ul></section>
-  <section id="contact" class="block-s"><h2>Contact</h2><ul id="linkList" class="flex flex-wrap gap-6"></ul></section>
+  <section id="contact" class="block-s"><h2>Contact</h2><ul id="linkList" class="flex flex-wrap gap-3"></ul></section>
 </main>
 <footer class="wrap flex justify-between border-t border-line py-6 text-xs text-muted">
   <span id="foot"></span>
@@ -51,6 +59,36 @@
   </form>
 </dialog>
 <p id="toast" role="status"></p>
+<script>
+// Visual effects only. Runs before app.js so it sees every render.
+(() => {
+  const seen = new Set();
+  const io = 'IntersectionObserver' in window && new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in'); io.unobserve(e.target);
+    if (e.target.matches('.project')) seen.add(e.target.textContent);
+  }), { rootMargin: '0px 0px -40px' });
+  const reveal = (node, i = 0) => {
+    if (!io) return;
+    node.style.setProperty('--d', `${i * 90}ms`);
+    node.classList.add('reveal'); io.observe(node);
+  };
+  document.querySelectorAll('main > section').forEach((s, i) => reveal(s, i ? 0 : 1));
+  const watch = (id, fn) => new MutationObserver(fn).observe(document.getElementById(id), { childList: true });
+  watch('projectList', () => document.querySelectorAll('.project').forEach((c, i) => {
+    if (!seen.has(c.textContent)) reveal(c, i % 4);
+  }));
+  // Turn "a, b (c, d)" into pills, keeping commas inside brackets.
+  watch('skillList', () => document.querySelectorAll('#skillList dd').forEach(dd => {
+    const items = dd.textContent.split(/,(?![^()]*\))/).map(s => s.trim()).filter(Boolean);
+    dd.replaceChildren(...items.map(t => Object.assign(document.createElement('span'), { className: 'pill', textContent: t })));
+  }));
+  addEventListener('pointermove', e => {
+    document.body.style.setProperty('--x', `${e.clientX}px`);
+    document.body.style.setProperty('--y', `${e.clientY}px`);
+  }, { passive: true });
+})();
+</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
